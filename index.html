@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RSM Secret Santa 2026</title>
+<style>
+  :root{
+    --navy:#163a4f; --teal:#327494; --green:#8cc63f; --red:#d64545; --gold:#f4c542; --snow:#f7fbfd;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:var(--snow);
+    background:radial-gradient(ellipse at 50% 0%, #2a6684 0%, var(--navy) 55%, #0e2736 100%);
+    overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:100vh;text-align:center;
+  }
+  /* falling snow */
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .flake{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) translateX(var(--drift))}}
+
+  /* faint math formulas in the background */
+  .formulas{position:fixed;inset:0;pointer-events:none;z-index:0;font-family:"Cambria Math",Georgia,serif;
+    color:rgba(255,255,255,.06);font-size:28px}
+  .formulas span{position:absolute;white-space:nowrap}
+
+  main{position:relative;z-index:2;padding:24px;width:100%;max-width:560px}
+  .logo{width:170px;margin:0 auto 14px;display:block}
+  .eyebrow{letter-spacing:.25em;text-transform:uppercase;font-size:13px;color:var(--green);font-weight:600}
+  .office{display:inline-flex;align-items:center;gap:8px;margin:0 0 26px;padding:5px 14px;border:1px solid rgba(255,255,255,.3);border-radius:999px;font-size:14px;font-weight:600;letter-spacing:.03em}
+  .office .flag{width:22px;height:11px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+  h1{font-size:clamp(28px,6vw,40px);margin:8px 0 6px;font-weight:700}
+  .sub{opacity:.8;font-size:16px;margin-bottom:28px}
+
+  /* gift box */
+  .gift{position:relative;width:170px;height:170px;margin:30px auto 34px;cursor:pointer}
+  .gift .box{position:absolute;bottom:0;left:10px;width:150px;height:110px;background:var(--red);border-radius:6px;
+    box-shadow:inset 0 -10px 0 rgba(0,0,0,.12), 0 18px 30px rgba(0,0,0,.35)}
+  .gift .lid{position:absolute;top:44px;left:0;width:170px;height:34px;background:#e25656;border-radius:6px;
+    box-shadow:0 4px 0 rgba(0,0,0,.15);transform-origin:20% 100%;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .7s}
+  .gift .ribbon-v{position:absolute;left:50%;margin-left:-13px;width:26px;height:100%;background:var(--gold)}
+  .gift .bow{position:absolute;top:-30px;left:50%;width:80px;height:36px;margin-left:-40px}
+  .gift .bow:before,.gift .bow:after{content:"";position:absolute;top:4px;width:36px;height:28px;border:8px solid var(--gold);border-radius:50% 50% 10% 50%}
+  .gift .bow:before{left:0;transform:rotate(-20deg)}
+  .gift .bow:after{right:0;transform:rotate(20deg) scaleX(-1)}
+  .gift.idle{animation:wiggle 2.4s ease-in-out infinite}
+  @keyframes wiggle{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(-5deg)}88%{transform:rotate(5deg)}92%{transform:rotate(-3deg)}96%{transform:rotate(2deg)}}
+  .gift.open .lid{transform:translate(-60px,-140px) rotate(-35deg);opacity:0}
+  .gift.open .box{animation:pop .4s ease}
+  @keyframes pop{50%{transform:scale(1.06,.94)}}
+
+  button.reveal{
+    font:inherit;font-size:18px;font-weight:700;color:var(--navy);background:var(--green);border:0;border-radius:999px;
+    padding:16px 36px;cursor:pointer;box-shadow:0 8px 0 #6a9a2c, 0 14px 30px rgba(0,0,0,.3);transition:transform .1s, box-shadow .1s;
+  }
+  button.reveal:hover{transform:translateY(-2px)}
+  button.reveal:active{transform:translateY(6px);box-shadow:0 2px 0 #6a9a2c, 0 6px 14px rgba(0,0,0,.3)}
+
+  /* result card */
+  .result{display:none;margin-top:30px}
+  .result.show{display:block;animation:rise .8s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(40px) scale(.7)}to{opacity:1;transform:none}}
+  .card{background:var(--snow);color:var(--navy);border-radius:18px;padding:26px 24px 22px;
+    box-shadow:0 20px 50px rgba(0,0,0,.4);border-top:8px solid var(--green)}
+  .card .eq{font-family:"Cambria Math",Georgia,serif;font-style:italic;color:var(--teal);font-size:18px}
+  .card .name{font-size:clamp(30px,8vw,46px);font-weight:800;margin:6px 0 4px;line-height:1.1;color:var(--red)}
+  .card .note{font-size:14px;color:#4b6475;margin-top:8px}
+  .rules{margin-top:18px;text-align:left;font-size:14px;line-height:1.5;background:rgba(255,255,255,.08);
+    border-radius:14px;padding:14px 18px;color:#e9f3f8}
+  .rules b{color:var(--green)}
+  .rules li{margin:4px 0 4px 18px}
+  .hush{margin-top:16px;font-size:13px;opacity:.7}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+  @media (prefers-reduced-motion:reduce){.flake,.gift.idle{animation:none}}
+</style>
+</head>
+<body>
+<div class="formulas" aria-hidden="true" id="formulas"></div>
+<div class="snow" aria-hidden="true" id="snow"></div>
+<canvas id="confetti"></canvas>
+
+<main>
+  <svg class="logo" viewBox="0 0 119.31 48.12" role="img" aria-label="RSM — Russian School of Mathematics">
+    <g fill="#fff" fill-rule="evenodd" transform="translate(-0.13 0)">
+      <path d="M51,9.62,44.29,24.41,37.46,9.62H34v20.2H36V14.51L43,29.82h1.07l6.75-15v9.59a13.34,13.34,0,0,0,.26,2.93A5.14,5.14,0,0,0,52,29.49c.82,1,2.11,1.19,3.44,1.21c.51.05,1,.07,1.51.07c9.78,0,11.08-19.44,19.29-19.44c7,0,9.2,19.44,21.53,19.440c10.7,0,14.910-18.07,18.84-18.4v-.65c-6.32.54-10,18.26-18.84,18.26c-10,0-12.14-19.56-21.53-19.56C66.28,10.42,65,30.18,57,30.18h-.06v-.06c-1.31-.05-2-1.05-2.4-2.71a13.26,13.26,0,0,1-.29-3V9.62Z"/>
+      <path d="M21.48,9.75a5.09,5.09,0,0,0-2.14,1.88a5.2,5.2,0,0,0-.77,2.84a5.37,5.37,0,0,0,.36,2.09a5.16,5.16,0,0,0,1.19,1.77a10.59,10.59,0,0,0,2.07,1.53L25.81,22a13,13,0,0,1,1.74,1.2a4.13,4.13,0,0,1,1,1.19a2.72,2.72,0,0,1,.32,1.35a2.28,2.28,0,0,1-.26,1.11a2.45,2.45,0,0,1-.75.82a3.54,3.54,0,0,1-1.11.52a5,5,0,0,1-1.36.18a6,6,0,0,1-2.65-.53a4.23,4.23,0,0,1-1.81-1.66a8.51,8.51,0,0,1-1-3.06l-.05-.31H18.57v3.53A2.51,2.51,0,0,0,19,27.78a4.14,4.14,0,0,0,1.14,1.1a7.53,7.53,0,0,0,1.61.78a11.21,11.21,0,0,0,1.88.49a12,12,0,0,0,2,.16a7.79,7.79,0,0,0,3.44-.71a5.31,5.31,0,0,0,2.25-2a5.9,5.9,0,0,0,.8-3.07a4.6,4.6,0,0,0-.43-2.06a5,5,0,0,0-1.29-1.66a14,14,0,0,0-2.11-1.47l-3.62-2.15A15.45,15.45,0,0,1,22.93,16a3.88,3.88,0,0,1-1-1.09a2.54,2.54,0,0,1-.32-1.29a2.48,2.48,0,0,1,.25-1.07a2.590,2.590,0,0,1,.66-.81a3,3,0,0,1,1-.53A3.43,3.43,0,0,1,24.65,11a6.2,6.2,0,0,1,2.63.51a4.1,4.1,0,0,1,1.77,1.64a8.66,8.66,0,0,1,1,3l0,.32h1.23V13a2.6,2.6,0,0,0-.45-1.43a4,4,0,0,0-1.12-1.08a7.39,7.39,0,0,0-1.54-.77a10.05,10.05,0,0,0-1.78-.47a10.73,10.73,0,0,0-1.84-.16a7.26,7.26,0,0,0-3.17.66"/>
+      <path d="M.13,9.62V11h1a1.72,1.72,0,0,1,1.08.29a1.43,1.43,0,0,1,.48.82a6.33,6.33,0,0,1,.13,1.46V29.81h3.4v-9H7.67l2.84,4.82a19.55,19.55,0,0,0,1.37,2.07A7.66,7.66,0,0,0,13.2,29.1a4.53,4.53,0,0,0,1.4.78a4.89,4.89,0,0,0,1.49.23h.05a6.36,6.36,0,0,0,.77-.05a5.73,5.73,0,0,0,.66-.12a2.45,2.45,0,0,0,.5-.16l.22-.11V28.5l-.35,0a3.09,3.09,0,0,1-1.21-.35a4.1,4.1,0,0,1-1.14-.95a13.67,13.67,0,0,1-1.34-1.9l-2.83-4.72c.28-.07.55-.16.82-.25a7.19,7.19,0,0,0,1.34-.65a5.15,5.15,0,0,0,1.19-1a4.67,4.67,0,0,0,.84-1.44a5.66,5.66,0,0,0,.32-1.91a5.45,5.45,0,0,0-.41-2.17a4.43,4.43,0,0,0-1.07-1.57a5.58,5.58,0,0,0-1.48-1A8.78,8.78,0,0,0,11.29,10a11,11,0,0,0-1.67-.27c-.49,0-.91-.06-1.28-.07H.13ZM7.3,19l-.74-.11-.37-.07V11.62l.37-.07c.28-.05.51-.08.74-.1a6.06,6.06,0,0,1,.73,0H8a4.3,4.3,0,0,1,1,.13a4.7,4.7,0,0,1,1.13.44a4.55,4.55,0,0,1,1,.74a3.87,3.87,0,0,1,.74,1.1a3.94,3.94,0,0,1,.29,1.48a3.48,3.48,0,0,1-.29,1.41a3.23,3.23,0,0,1-.74,1a4,4,0,0,1-1,.73A5.1,5.1,0,0,1,9,18.91a4.36,4.36,0,0,1-1,.14c-.24,0-.48,0-.73,0Z"/>
+    </g>
+    <polygon fill="#8cc63f" points="56.86 0 56.35 0.85 54 4.78 55.01 5.38 56.27 3.29 56.27 30.96 52.78 30.96 52.78 32.15 56.27 32.15 56.27 34.31 57.45 34.31 57.45 32.15 114.92 32.15 112.82 33.39 113.43 34.4 117.38 32.06 118.23 31.55 117.38 31.05 113.43 28.71 112.82 29.72 114.92 30.96 57.45 30.96 57.45 3.29 58.7 5.38 59.72 4.78 57.37 0.85 56.86 0"/>
+    <text x="1.92" y="44.04" fill="#fff" font-family="Helvetica, Arial, sans-serif" font-size="8.48" letter-spacing="-0.08">Russian School of Mathematics</text>
+  </svg>
+  <div class="office"><svg class="flag" viewBox="0 0 6 3" aria-hidden="true"><rect width="6" height="1" fill="#D90012"/><rect y="1" width="6" height="1" fill="#0033A0"/><rect y="2" width="6" height="1" fill="#F2A800"/></svg> RSM Armenia</div>
+
+  <div class="eyebrow">Secret Santa 2026</div>
+  <h1 id="hello">Ho-ho-ho!</h1>
+  <p class="sub" id="lead">Your secret mission is wrapped inside this box.</p>
+
+  <div class="gift idle" id="gift" aria-hidden="true">
+    <div class="box"><div class="ribbon-v"></div></div>
+    <div class="lid"><div class="ribbon-v"></div><div class="bow"></div></div>
+  </div>
+
+  <button class="reveal" id="btn">🎁 Reveal my giftee</button>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="card">
+      <div class="eq">Solve for <b>x</b>: you&nbsp;→&nbsp;x</div>
+      <div class="name" id="name"></div>
+      <div class="note">That's who you're making happy this year! 🎄</div>
+    </div>
+    <ul class="rules">
+      <li><b>Keep it sweet & simple:</b> up to 5,000 AMD.</li>
+      <li><b>Wrap it:</b> gift paper or a gift bag.</li>
+      <li><b>Label it:</b> write who it's <i>for</i> — but never who it's <i>from</i>.</li>
+      <li><b>Drop it off:</b> on the dresser in the MCP room.</li>
+      <li><b>The big exchange:</b> next week — date to be announced.</li>
+    </ul>
+    <p class="hush">🤫 Shh… keep it a secret!</p>
+  </section>
+</main>
+
+<script>
+/* ---------- data from the link ----------
+   Link format: reveal.html#<code>, where code = reversed base64url of JSON {"f":"Giver","t":"Recipient"}.
+   The hash part never leaves the browser, and the name isn't readable at a glance. */
+function decode(code){
+  try{
+    const b64 = code.split('').reverse().join('').replace(/-/g,'+').replace(/_/g,'/');
+    const bin = atob(b64 + '==='.slice((b64.length+3)%4));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
+  }catch(e){return null}
+}
+const data = decode(location.hash.slice(1)) || {f:"Santa's helper", t:"Demo Recipient", demo:true};
+if (data.f) document.getElementById('hello').textContent = 'Ho-ho-ho, ' + data.f + '!';
+if (data.demo) document.getElementById('lead').textContent = 'Demo mode — open your personal link from the email.';
+
+/* ---------- ambient snow & formulas ---------- */
+const snow = document.getElementById('snow');
+for (let i=0;i<40;i++){
+  const f=document.createElement('div');f.className='flake';f.textContent=Math.random()<.5?'❄':'•';
+  f.style.left=Math.random()*100+'vw';f.style.fontSize=(6+Math.random()*14)+'px';
+  f.style.animationDuration=(7+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*15)+'s';
+  f.style.setProperty('--drift',(Math.random()*80-40)+'px');snow.appendChild(f);
+}
+const fs=['e^(iπ) + 1 = 0','a²+b²=c²','∑ 1/n² = π²/6','x = (−b ± √D) / 2a','∫ eˣ dx = eˣ + C','φ = (1+√5)/2','n! = n·(n−1)!','sin²α + cos²α = 1','∞','π ≈ 3.14159'];
+const fw=document.getElementById('formulas');
+fs.forEach((t,i)=>{const s=document.createElement('span');s.textContent=t;
+  s.style.left=(i%2?55:3)+Math.random()*30+'%';s.style.top=(i*10+Math.random()*5)+'%';
+  s.style.transform='rotate('+(Math.random()*20-10)+'deg)';fw.appendChild(s);});
+
+/* ---------- confetti ---------- */
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[],running=false;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+size();addEventListener('resize',size);
+const colors=['#8cc63f','#327494','#d64545','#f4c542','#ffffff','#5fb3d9'];
+function burst(x,y,n,spread){
+  for(let i=0;i<n;i++){
+    const a=-Math.PI/2+(Math.random()-.5)*spread, v=6+Math.random()*10;
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*6,h:8+Math.random()*10,
+      r:Math.random()*6,vr:(Math.random()-.5)*.4,c:colors[i%colors.length],life:0,
+      shape:Math.random()<.15?'star':Math.random()<.3?'circle':'rect'});
+  }
+  if(!running){running=true;requestAnimationFrame(tick)}
+}
+function star(r){cx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r/2.2:r,a=i*Math.PI/5;cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.closePath();cx.fill()}
+function tick(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(p=>{p.vy+=.25;p.vx*=.99;p.vy*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;
+    if(p.shape==='circle'){cx.beginPath();cx.arc(0,0,p.w/2,0,7);cx.fill()}
+    else if(p.shape==='star'){star(p.w)}
+    else{cx.scale(1,Math.cos(p.life*.15));cx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
+    cx.restore();});
+  parts=parts.filter(p=>p.y<innerHeight+40);
+  if(parts.length)requestAnimationFrame(tick);else{running=false;cx.clearRect(0,0,innerWidth,innerHeight)}
+}
+
+/* ---------- reveal ---------- */
+let opened=false;
+function reveal(){
+  if(opened)return;opened=true;
+  const gift=document.getElementById('gift');gift.classList.remove('idle');gift.classList.add('open');
+  document.getElementById('btn').style.display='none';
+  const r=gift.getBoundingClientRect();
+  burst(r.left+r.width/2,r.top+r.height/2,180,Math.PI*0.9);
+  setTimeout(()=>{burst(0,innerHeight,90,Math.PI*.6);burst(innerWidth,innerHeight,90,Math.PI*.6)},350);
+  setTimeout(()=>{
+    gift.style.display='none';
+    document.getElementById('name').textContent=data.t;
+    document.getElementById('result').classList.add('show');
+    document.querySelector('.sub').style.display='none';
+  },650);
+}
+document.getElementById('btn').addEventListener('click',reveal);
+document.getElementById('gift').addEventListener('click',reveal);
+</script>
+</body>
+</html>
